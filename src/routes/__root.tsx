@@ -1,5 +1,6 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, Link, createRootRoute, HeadContent, Scripts, } from "@tanstack/react-router";
 import appCss from "../styles.css?url";
+import HistoryTab from '@/components/HistoryTab';
 
 function NotFoundComponent() {
   return (
@@ -22,6 +23,7 @@ function NotFoundComponent() {
     </div>
   );
 }
+ 
 
 export const Route = createRootRoute({
   head: () => ({
@@ -51,6 +53,7 @@ export const Route = createRootRoute({
   shellComponent: RootShell,
   component: () => <Outlet />,
   notFoundComponent: NotFoundComponent,
+  
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {

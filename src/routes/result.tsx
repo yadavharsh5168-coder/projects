@@ -17,7 +17,7 @@ function ResultPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { originalDataUrl, processedUrl } = imageStore.get();
+    const { originalDataUrl, processedUrl, originalFile } = imageStore.get();
     if (!originalDataUrl) {
       navigate({ to: "/upload" });
       return;
@@ -30,7 +30,9 @@ function ResultPage() {
     }
     (async () => {
       try {
-        const { processedImageUrl } = await removeBackground(originalDataUrl);
+        // Use the original File for binary upload to webhook
+        const fileToUse = originalFile || await dataUrlToFile(originalDataUrl);
+        const processedImageUrl = await removeBackground(fileToUse);
         setProcessed(processedImageUrl);
         imageStore.set({ processedUrl: processedImageUrl });
         // Log usage if signed in
@@ -50,6 +52,13 @@ function ResultPage() {
     })();
   }, [navigate]);
 
+  // Helper to convert data URL back to File if needed
+  async function dataUrlToFile(dataUrl: string): Promise<File> {
+    const response = await fetch(dataUrl);
+    const blob = await response.blob();
+    return new File([blob], "image.png", { type: blob.type || "image/png" });
+  }
+
   const downloadHref = processed ?? "";
 
   return (
@@ -63,8 +72,8 @@ function ResultPage() {
             {loading
               ? "Our AI is carefully cutting your subject from the background."
               : error
-              ? error
-              : "Drag the slider to compare. Click download to save your transparent PNG."}
+                ? error
+                : "Drag the slider to compare. Click download to save your transparent PNG."}
           </p>
         </div>
 

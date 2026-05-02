@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { Dropzone } from "@/components/Dropzone";
-import { fileToDataUrl } from "@/services/bgRemoval";
 import { imageStore } from "@/store/imageStore";
 
 export const Route = createFileRoute("/upload")({ component: UploadPage });
@@ -9,8 +8,13 @@ export const Route = createFileRoute("/upload")({ component: UploadPage });
 function UploadPage() {
   const navigate = useNavigate();
   const handleFile = async (file: File) => {
-    const dataUrl = await fileToDataUrl(file);
-    imageStore.set({ originalDataUrl: dataUrl, processedUrl: null });
+    // Store the original file for binary upload to webhook
+    const dataUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsDataURL(file);
+    });
+    imageStore.set({ originalDataUrl: dataUrl, processedUrl: null, originalFile: file });
     navigate({ to: "/result" });
   };
   return (

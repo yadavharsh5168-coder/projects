@@ -6,6 +6,7 @@ import { Dropzone } from "@/components/Dropzone";
 import { fileToDataUrl } from "@/services/bgRemoval";
 import { imageStore } from "@/store/imageStore";
 
+
 export const Route = createFileRoute("/")({ component: Home });
 
 const fadeUp = {
@@ -34,9 +35,22 @@ function Home() {
 
   return (
     <PageShell>
+      {/* Animated Background Blobs */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-primary/10 blur-3xl animate-blob" />
+        <div className="absolute top-1/3 -right-40 h-80 w-80 rounded-full bg-secondary/10 blur-3xl animate-blob-2" />
+        <div className="absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-accent/8 blur-3xl animate-pulse-slow" />
+      </div>
+
       {/* Hero */}
       <section className="relative pt-16 pb-10 sm:pt-24">
         <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-5xl font-bold">
+            Cut backgrounds.
+            <span className="text-gradient-brand animate-gradient-x">
+              Keep the magic.
+            </span>
+          </h1>
           <motion.span
             initial="hidden" animate="show" variants={fadeUp}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur"
@@ -50,7 +64,7 @@ function Home() {
             className="mt-6 font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
           >
             Cut backgrounds.{" "}
-            <span className="text-gradient-brand bg-[length:200%_200%] animate-gradient-x bg-clip-text">Keep the magic.</span>
+            <span className="text-gradient-brand bg-size-[200%_200%] animate-gradient-x bg-clip-text">Keep the magic.</span>
           </motion.h1>
 
           <motion.p
@@ -67,7 +81,7 @@ function Home() {
           >
             <Link
               to="/upload"
-              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-brand bg-[length:200%_200%] px-6 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:shadow-glow hover:scale-[1.03] animate-gradient-x"
+              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-brand bg-size-[200%_200%] px-6 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:shadow-glow hover:scale-[1.03] animate-gradient-x"
             >
               Try it free
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -122,7 +136,7 @@ function Home() {
           transition={{ duration: 0.6 }}
           className="glass relative overflow-hidden rounded-3xl p-10 text-center"
         >
-          <div className="absolute inset-0 -z-10 bg-gradient-soft animate-gradient-x bg-[length:200%_200%]" />
+          <div className="absolute inset-0 -z-10 bg-gradient-soft animate-gradient-x bg-size-[200%_200%]" />
           <motion.div
             className="absolute -top-10 left-1/4 h-40 w-40 rounded-full bg-gradient-brand opacity-30 blur-3xl"
             animate={{ x: [0, 40, 0], y: [0, -10, 0] }}

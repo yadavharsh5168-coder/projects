@@ -43,7 +43,7 @@ export function Dropzone({ onFile }: { onFile: (file: File) => void }) {
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.995 }}
         animate={drag ? { scale: 1.02 } : { scale: 1 }}
-        className={`group relative flex min-h-[300px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed p-10 text-center transition-colors
+        className={`group relative flex min-h-75 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed p-10 text-center transition-colors
           ${drag ? "border-primary bg-accent/60 shadow-glow" : "border-border bg-card/60 hover:border-primary/60 hover:shadow-soft"}`}
       >
         {/* Animated gradient blob backdrop */}
@@ -99,3 +99,19 @@ export function Dropzone({ onFile }: { onFile: (file: File) => void }) {
     </motion.div>
   );
 }
+
+// Update the download button functionality
+const handleDownload = (url: string) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'processed-image.png';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+// Define a default value for processedUrl
+const processedUrl = ""; // Define a default value for processedUrl
+
+// Call handleDownload when the download button is clicked
+<button onClick={() => handleDownload(processedUrl)}>Download</button>;
