@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/login", "destination": "/app.html" },
+    { "source": "/signup", "destination": "/app.html" },
+    { "source": "/register", "destination": "/app.html" },
+    { "source": "/dashboard", "destination": "/app.html" },
+    { "source": "/files", "destination": "/app.html" },
+    { "source": "/files/(.*)", "destination": "/app.html" },
+    { "source": "/shared", "destination": "/app.html" },
+    { "source": "/members", "destination": "/app.html" },
+    { "source": "/activity", "destination": "/app.html" },
+    { "source": "/analytics", "destination": "/app.html" },
+    { "source": "/settings", "destination": "/app.html" }
+  ]
+}
