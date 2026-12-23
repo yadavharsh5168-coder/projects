@@ -2,6 +2,8 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const { env } = require('./config/env');
+const { db } = require('./config/db');
+const { storage } = require('./config/storage');
 const { HACKATHON_META, getPublicConfig } = require('./config/constants');
 const { createRateLimiters } = require('./middleware/rateLimiters');
 const { requireAuth } = require('./middleware/auth');
@@ -112,4 +114,7 @@ function createApp({ db, storage, enableRateLimit, enableAi = true }) {
   return app;
 }
 
-module.exports = { createApp };
+const app = createApp({ db, storage });
+app.createApp = createApp;
+
+module.exports = app;
