@@ -4,22 +4,30 @@ import { FIXED_CONFIG } from '../utils/constants';
 
 const AuthContext = createContext(null);
 
+const DEMO_USER = Object.freeze({
+  id: '00000000-0000-4000-8000-000000000001',
+  name: 'Demo Evaluator',
+  email: 'demo@campusdrive.local',
+  avatarColor: '#1d36d8',
+  isDemo: true,
+});
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('cd_user');
-      return saved ? JSON.parse(saved) : null;
+      return saved ? JSON.parse(saved) : DEMO_USER;
     } catch {
-      return null;
+      return DEMO_USER;
     }
   });
   const [token, setToken] = useState(() => localStorage.getItem('cd_token'));
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('cd_token')));
+  const [loading, setLoading] = useState(true);
   const [tenants, setTenants] = useState([]);
   const [activeTenantId, setActiveTenantId] = useState(() =>
     localStorage.getItem('cd_active_tenant')
   );
-  const [appConfig, setAppConfig] = useState(FIXED_CONFIG);
+  const [appConfig, setAppConfig] = useState({ ...FIXED_CONFIG, demoMode: true });
 
   const activeTenant = tenants.find((t) => t.id === activeTenantId) || tenants[0] || null;
 
@@ -30,7 +38,6 @@ export function AuthProvider({ children }) {
   }, []);
 
   const refreshTenants = useCallback(async () => {
-    if (!localStorage.getItem('cd_token')) return [];
     const data = await tenantApi.list();
     const list = data.tenants || [];
     setTenants(list);
@@ -49,9 +56,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('cd_user');
     localStorage.removeItem('cd_active_tenant');
     setToken(null);
-    setUser(null);
-    setTenants([]);
-    setActiveTenantId(null);
+    setUser(DEMO_USER);
   }, []);
 
   useEffect(() => {
@@ -64,18 +69,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
     async function bootstrap() {
-      if (!token) {
-        setLoading(false);
-        return;
-      }
       try {
         const [{ user: me }, tenantData] = await Promise.all([
           authApi.me(),
           tenantApi.list(),
         ]);
         if (!active) return;
-        setUser(me);
-        localStorage.setItem('cd_user', JSON.stringify(me));
+        const resolvedUser = me || DEMO_USER;
+        setUser(resolvedUser);
+        localStorage.setItem('cd_user', JSON.stringify(resolvedUser));
         const list = tenantData.tenants || [];
         setTenants(list);
         const savedTenant = localStorage.getItem('cd_active_tenant');
@@ -86,7 +88,11 @@ export function AuthProvider({ children }) {
         setActiveTenantId(nextId);
         if (nextId) localStorage.setItem('cd_active_tenant', nextId);
       } catch {
-        if (active) logout();
+        if (active) {
+          localStorage.removeItem('cd_token');
+          setToken(null);
+          setUser(DEMO_USER);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -95,7 +101,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [token, logout]);
+  }, [token]);
 
   const login = useCallback(async (credentials) => {
     const data = await authApi.login(credentials);
@@ -156,7 +162,8 @@ export function AuthProvider({ children }) {
         activeTenant,
         activeTenantId: activeTenant?.id || null,
         appConfig,
-        isAuthenticated: Boolean(user && token),
+        isAuthenticated: true,
+        isDemoMode: Boolean(user?.isDemo ?? appConfig?.demoMode ?? true),
         login,
         register,
         logout,

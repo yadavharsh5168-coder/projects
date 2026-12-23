@@ -70,7 +70,12 @@ function createApp({ db, storage, enableRateLimit, enableAi = true }) {
   });
 
   // Hackathon required /health endpoint
-  app.get('/health', (_req, res) => {
+  app.get('/health', async (_req, res) => {
+    const dbCheck =
+      typeof db.testConnection === 'function'
+        ? await db.testConnection()
+        : { configured: db.isConfigured(), connected: db.isConfigured(), status: db.isConfigured() ? 'connected' : 'not_configured' };
+
     res.json({
       roll_no: env.rollNo,
       problem: HACKATHON_META.PROBLEM_NUMBER,
@@ -78,7 +83,11 @@ function createApp({ db, storage, enableRateLimit, enableAi = true }) {
       status: 'ok',
       timestamp: new Date().toISOString(),
       services: {
-        databaseConfigured: db.isConfigured(),
+        databaseConfigured: dbCheck.configured,
+        databaseConnected: dbCheck.connected,
+        databaseStatus: dbCheck.status,
+        ...(dbCheck.latencyMs !== undefined ? { databaseLatencyMs: dbCheck.latencyMs } : {}),
+        ...(dbCheck.error && !dbCheck.connected ? { databaseError: dbCheck.error } : {}),
         storageConfigured: storage.isConfigured(),
         aiProvider: env.huggingFaceApiKey ? 'huggingface' : 'extractive-local',
       },
@@ -87,7 +96,16 @@ function createApp({ db, storage, enableRateLimit, enableAi = true }) {
 
   // Public fixed configuration endpoint (single source of truth for frontend)
   app.get('/api/config', (_req, res) => {
-    res.json(getPublicConfig());
+    res.json({
+      ...getPublicConfig(),
+      demoMode: env.demoMode,
+    });
+  });
+
+  // Attach db instance for middleware (e.g., demo mode context)
+  app.use((req, _res, next) => {
+    req.db = db;
+    next();
   });
 
   // Instantiate controllers

@@ -81,7 +81,12 @@ function createAuthController({ db }) {
       if (rows.length === 0) {
         throw new AppError('Account not found.', 404, 'USER_NOT_FOUND');
       }
-      res.json({ user: formatUser(rows[0]) });
+      res.json({
+        user: {
+          ...formatUser(rows[0]),
+          isDemo: Boolean(req.isDemo),
+        },
+      });
     },
 
     async updateMe(req, res) {
@@ -94,7 +99,12 @@ function createAuthController({ db }) {
       if (rows.length === 0) {
         throw new AppError('Account not found.', 404, 'USER_NOT_FOUND');
       }
-      res.json({ user: formatUser(rows[0]) });
+      res.json({
+        user: {
+          ...formatUser(rows[0]),
+          isDemo: Boolean(req.isDemo),
+        },
+      });
     },
   };
 }

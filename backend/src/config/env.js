@@ -29,9 +29,17 @@ function parseOrigins(raw) {
     .filter(Boolean);
 }
 
+const isTestRunner =
+  process.env.NODE_ENV === 'test' ||
+  Boolean(process.env.NODE_TEST_CONTEXT) ||
+  process.argv.some((arg) => arg.endsWith('.test.js') || arg === '--test');
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
+  demoMode: isTestRunner
+    ? process.env.DEMO_MODE === 'true'
+    : process.env.DEMO_MODE !== 'false',
   port: Number(process.env.PORT) || 5000,
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
   publicBaseUrl: (process.env.PUBLIC_BASE_URL || `http://localhost:${Number(process.env.PORT) || 5000}`).replace(/\/+$/, ''),

@@ -5,7 +5,16 @@ const { AppError } = require('../utils/errors');
 let pool = null;
 
 function isConfigured() {
-  return Boolean(env.databaseUrl && !env.databaseUrl.includes('[PROJECT-REF]'));
+  return Boolean(
+    env.databaseUrl &&
+      !env.databaseUrl.includes('[PROJECT-REF]') &&
+      !env.databaseUrl.includes('[PASSWORD]') &&
+      !env.databaseUrl.includes('[YOUR-PASSWORD]') &&
+      !env.databaseUrl.includes('[YOUR-DATABASE-PASSWORD]') &&
+      !env.databaseUrl.includes('YOUR_DB_PASSWORD') &&
+      !env.databaseUrl.includes('[REGION]') &&
+      !env.databaseUrl.includes('YOUR_REGION')
+  );
 }
 
 function getPool() {
@@ -33,6 +42,35 @@ function getPool() {
 
 const db = {
   isConfigured,
+  async testConnection() {
+    if (!isConfigured()) {
+      return {
+        configured: false,
+        connected: false,
+        status: 'not_configured',
+        error: 'DATABASE_URL is not configured in backend/.env',
+      };
+    }
+    const start = Date.now();
+    try {
+      const { rows } = await getPool().query('SELECT NOW() AS server_time');
+      return {
+        configured: true,
+        connected: true,
+        status: 'connected',
+        latencyMs: Date.now() - start,
+        serverTime: rows[0]?.server_time ? new Date(rows[0].server_time).toISOString() : undefined,
+      };
+    } catch (err) {
+      return {
+        configured: true,
+        connected: false,
+        status: 'error',
+        latencyMs: Date.now() - start,
+        error: err.message,
+      };
+    }
+  },
   async query(text, params) {
     return getPool().query(text, params);
   },

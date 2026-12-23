@@ -199,7 +199,7 @@
       if (!token) {
         isAuthenticated = false;
         wsRow.hidden = true;
-        modeHint.textContent = 'Demo preview • Sign in to save files';
+        modeHint.textContent = 'Demo Mode • Simulated upload (open Dashboard for live vault)';
         modeChip.textContent = 'Demo';
         modeChip.className = 'chip chip--blue';
         submitBtn.querySelector('span').textContent = 'Run Demo Upload';
@@ -235,7 +235,7 @@
       } catch {
         isAuthenticated = false;
         wsRow.hidden = true;
-        modeHint.textContent = 'Demo preview • Sign in to save files';
+        modeHint.textContent = 'Demo Mode • Simulated upload (open Dashboard for live vault)';
         modeChip.textContent = 'Demo';
         modeChip.className = 'chip chip--blue';
         submitBtn.querySelector('span').textContent = 'Run Demo Upload';
@@ -442,7 +442,7 @@
           isUploading = false;
           submitBtn.disabled = false;
           showFeedback(
-            `Demo upload complete for "${selectedFile.name}"! Sign in or create a club workspace to save files to Supabase Storage.`,
+            `Demo upload complete for "${selectedFile.name}"! Open the Dashboard to upload and manage real files in the cloud vault.`,
             'success'
           );
         };

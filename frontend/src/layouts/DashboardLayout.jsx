@@ -35,7 +35,7 @@ const NAV_ITEMS = [
 ];
 
 export function DashboardLayout({ children }) {
-  const { user, tenants, activeTenant, selectTenant, refreshTenants, logout } = useAuth();
+  const { user, tenants, activeTenant, selectTenant, refreshTenants, isDemoMode } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -95,9 +95,8 @@ export function DashboardLayout({ children }) {
     }
   }
 
-  function handleLogout() {
-    logout();
-    navigate('/login');
+  function handleGoHome() {
+    window.location.href = '/';
   }
 
   const sidebarContent = (
@@ -225,12 +224,14 @@ export function DashboardLayout({ children }) {
             {getInitials(user?.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-            <p className="text-[11px] text-navy-200 truncate">{user?.email}</p>
+            <p className="text-sm font-semibold text-white truncate">{user?.name || 'Demo Evaluator'}</p>
+            <p className="text-[11px] text-navy-200 truncate">
+              {isDemoMode ? 'Public Demo Mode' : user?.email}
+            </p>
           </div>
           <button
-            onClick={handleLogout}
-            title="Sign out"
+            onClick={handleGoHome}
+            title="Back to Landing Page"
             className="rounded-lg p-2 text-navy-200 hover:bg-white/10 hover:text-white transition"
           >
             <LogOut className="h-4 w-4" />
@@ -279,6 +280,12 @@ export function DashboardLayout({ children }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {isDemoMode && (
+              <span className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                Demo Mode • No Login Required
+              </span>
+            )}
             <button onClick={() => setJoinOpen(true)} className="btn-secondary hidden sm:inline-flex py-2 px-3 text-xs">
               <KeyRound className="h-3.5 w-3.5" /> Join Club
             </button>
